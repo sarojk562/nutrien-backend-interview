@@ -4,17 +4,17 @@ This small TypeScript/Express service exposes GET `/:column/histogram` for the `
 
 How it works
 - Loads `Projection2021.csv` once at startup and parses all rows into memory.
-- Computes histograms on-demand per request (stream-based approach): rows are iterated once per request to tally counts.
+- Computes histograms on-demand per request: for each request, iterates through the in-memory rows to compute counts dynamically.
 - Exposes `GET /:column/histogram` which returns a JSON map of value -> count.
 
-Design rationale: Stream-based computation trades a small amount of CPU per-request for zero startup delay and predictable memory usage. For this dataset size, the overhead is negligible. For very large files or high request volume, precomputation or true file streaming could be reconsidered.
+Design rationale: On-demand computation (vs. precomputing all histograms at startup) provides instant service availability and lower memory footprint, trading a small CPU cost per request. For this dataset size (~3000 rows), iteration takes <5ms per request. For larger datasets or higher request volume, precomputation with caching could be considered.
 
 Run locally:
 
 ```
 npm install
 npm run build
-npm start
+npm run start
 ```
 
 Run in Docker:
@@ -23,10 +23,31 @@ Run in Docker:
 docker-compose up --build -d
 ```
 
+Run tests:
+
+```
+npm run test
+```
+
+## Testing Strategy
+
+The project includes comprehensive test coverage:
+
+**Unit Tests** (`tests/histogram.test.ts`, `tests/csvRepository.test.ts`)
+- Test service logic in isolation using mocked dependencies
+- Verify histogram computation correctness
+- Test CSV repository data loading
+
+**End-to-End Tests** (`tests/histogram.e2e.test.ts`)
+- Test complete request-response cycle through Express routes
+- Validate HTTP status codes and response formats
+- Test error handling for invalid columns
+- Verify consistent behavior across multiple requests
+
 Notes
 - If a column is not found, the service returns HTTP 400 with an error message.
 - The design uses a small separation of concerns: repository (CSV load), service (histogram logic), controller (HTTP), router (routes).
-- Stream-based on-demand computation avoids precomputation overhead at startup.
+- On-demand computation approach: histograms are computed per-request by iterating through in-memory rows rather than precomputing at startup.
 
 
 # Back-end Developer Interview

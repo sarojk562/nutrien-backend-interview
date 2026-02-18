@@ -1,7 +1,7 @@
 import { HistogramService } from '../src/services/histogramService'
 import { CsvRepository } from '../src/repositories/csvRepository'
 
-// Unit test the histogram logic using a fake repository
+// Unit test the histogram logic using a fake csv repository
 class FakeRepo extends CsvRepository {
   constructor(public rowsData: any[], public headersData: string[]) {
     super('')

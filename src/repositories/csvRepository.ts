@@ -20,7 +20,7 @@ export class CsvRepository {
   }
 
   async load(): Promise<void> {
-    const csvPath = this.filePath || path.resolve(process.cwd(), 'Projection2021.csv')
+    const csvPath = this.filePath || path.resolve(process.cwd(), 'src', 'Projection2021.csv')
     if (!fs.existsSync(csvPath)) throw new Error(`CSV file not found: ${csvPath}`)
 
     return new Promise((resolve, reject) => {
